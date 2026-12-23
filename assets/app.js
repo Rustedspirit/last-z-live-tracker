@@ -392,7 +392,7 @@
   // Visit counter (GoatCounter): one count per page view, including tab changes.
   function countView(path, title, tries = 0) {
     const gc = window.goatcounter;
-    if (gc && gc.count) { try { gc.count({ path, title }); } catch (e) {} return; }
+    if (gc && gc.count) { try { gc.count({ path, title, referrer: '' }); } catch (e) {} return; }
     if (tries < 20) setTimeout(() => countView(path, title, tries + 1), 500);
   }
 
