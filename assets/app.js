@@ -389,11 +389,19 @@
 
   // ---------- router ----------
   let lastUid = null;
+  // Visit counter (GoatCounter): one count per page view, including tab changes.
+  function countView(path, title, tries = 0) {
+    const gc = window.goatcounter;
+    if (gc && gc.count) { try { gc.count({ path, title }); } catch (e) {} return; }
+    if (tries < 20) setTimeout(() => countView(path, title, tries + 1), 500);
+  }
+
   async function route() {
     const hsh = location.hash.replace(/^#/, '') || 'ranking';
     const [r, arg] = hsh.split('/');
     document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.dataset.r === (r === 'm' ? 'members' : r)));
     if (r === 'm' && arg !== lastUid) { UI.prof.tab = 'overview'; UI.prof.cat = 'all'; lastUid = arg; }
+    if (r !== 'search') countView(r === 'm' ? '/member' : '/' + r, r === 'm' ? 'Member page' : r[0].toUpperCase() + r.slice(1));
     try {
       if (r === 'changes') await renderChanges();
       else if (r === 'members') renderMembers();
