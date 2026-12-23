@@ -424,6 +424,10 @@
     document.getElementById('foot').innerHTML = S.latest
       ? `Data from <a href="https://lastzradar.com" target="_blank" rel="noopener">Last Z Radar</a> · updated ${ago(S.latest.taken_at)} · pulled daily just after reset`
       : `Data from <a href="https://lastzradar.com" target="_blank" rel="noopener">Last Z Radar</a>`;
+    const tb = document.getElementById('theme');
+    const setTheme = t => { document.documentElement.dataset.theme = t; document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#070C18' : '#0F1E46'; tb.setAttribute('aria-pressed', t === 'dark'); };
+    setTheme(document.documentElement.dataset.theme || 'light');
+    tb.onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(t); try { localStorage.setItem('lzt_theme', t); } catch (e) {} };
     const hq = document.getElementById('hq');
     hq.addEventListener('input', () => { SQ = hq.value; if (location.hash !== '#search') location.hash = '#search'; else renderSearch(); });
     hq.addEventListener('keydown', e => { if (e.key === 'Escape') { hq.value = ''; SQ = ''; hq.blur(); } });
