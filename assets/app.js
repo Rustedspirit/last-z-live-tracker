@@ -17,7 +17,7 @@
   const app = document.getElementById('app');
   const S = { cfg: null, index: { days: [] }, latest: null, snaps: {}, hist: {} };
   const UI = {
-    rank: { stat: 'power', asOf: 'live', since: '' },
+    rank: { stat: 'power', asOf: 'live', since: null },
     ch: { mode: 'week', stat: 'all', week: '', day: '', from: '', to: '', sort: '' },
     mem: { sort: 'rank', q: '' },
     prof: { tab: 'overview', cat: 'all' }
@@ -90,7 +90,7 @@
     const u = UI.rank;
     if (!S.latest) { app.innerHTML = `<h1>Ranking</h1>${empty()}`; return; }
     const ds = days();
-    if (!u.since) u.since = ds.length > 1 ? ds[Math.max(0, ds.length - 8)] : (ds[0] || '');
+    if (u.since == null) u.since = ds.length > 1 ? ds[Math.max(0, ds.length - 8)] : '';
     const cur = await snap(u.asOf), base = u.since ? await snap(u.since) : null;
     const bm = byUid(base);
     const rows = ((cur && cur.members) || []).map(m => ({ m, v: num(m[u.stat]), d: bm[m.uid] && num(m[u.stat]) !== null && num(bm[m.uid][u.stat]) !== null ? m[u.stat] - bm[m.uid][u.stat] : null }))
