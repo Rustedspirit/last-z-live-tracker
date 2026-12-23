@@ -277,3 +277,13 @@ html{color-scheme:light}
 [data-theme=dark] .hqbar{background:#1C2740}
 body,.card,.row,.chip,.mlist a,.tile{transition:background-color .35s,border-color .35s,color .35s}
 [data-theme=dark] .tile .v{filter:brightness(1.6) saturate(1.1)}
+/* install banner */
+.install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:#0F1E46;color:#fff;box-shadow:0 12px 30px -8px rgba(0,0,0,.5);animation:fadeUp .4s cubic-bezier(.2,.8,.2,1) both}
+.install img{width:40px;height:40px;border-radius:10px;flex:none}
+.install span{flex:1;min-width:0}
+.install b{display:block;font-size:14px}
+.install small{display:block;font-size:12px;color:#C7D2FE}
+.install small svg{vertical-align:-2px}
+.install .go{height:36px;padding:0 14px;border:0;border-radius:999px;background:#FBBF24;color:#0F1E46;font-weight:800;cursor:pointer}
+.install .x{width:32px;height:32px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer;flex:none}
+@media (display-mode:standalone){.top{padding-top:env(safe-area-inset-top)}}

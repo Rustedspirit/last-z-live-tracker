@@ -1,0 +1,16 @@
+{
+  "name": "[0ATH] UNBRØKEN Tracker",
+  "short_name": "0ATH Tracker",
+  "description": "Rankings, daily changes, members and state info for [0ATH] UNBRØKEN in Last Z (state 273).",
+  "start_url": "./#ranking",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F1E46",
+  "theme_color": "#0F1E46",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

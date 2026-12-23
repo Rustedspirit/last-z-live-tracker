@@ -431,6 +431,20 @@
     const hq = document.getElementById('hq');
     hq.addEventListener('input', () => { SQ = hq.value; if (location.hash !== '#search') location.hash = '#search'; else renderSearch(); });
     hq.addEventListener('keydown', e => { if (e.key === 'Escape') { hq.value = ''; SQ = ''; hq.blur(); } });
+    // Install as an app
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+    let deferred = null;
+    const showInstall = html => { if (standalone) return; let el = document.getElementById('install'); if (!el) { el = document.createElement('div'); el.id = 'install'; el.className = 'install'; document.body.appendChild(el); }
+      el.innerHTML = html + '<button class="x" aria-label="Close">×</button>'; el.querySelector('.x').onclick = () => { el.remove(); try { localStorage.setItem('lzt_noinstall', '1'); } catch (e) {} }; };
+    let dismissed = false; try { dismissed = !!localStorage.getItem('lzt_noinstall'); } catch (e) {}
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault(); deferred = e; if (dismissed) return;
+      showInstall(`<img src="icons/icon-192.png" alt=""><span><b>Install the tracker</b><small>Opens like an app from your home screen</small></span><button class="go" id="goinstall">Install</button>`);
+      document.getElementById('goinstall').onclick = async () => { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; const el = document.getElementById('install'); if (el) el.remove(); };
+    });
+    if (ios && !standalone && !dismissed) setTimeout(() => showInstall(`<img src="icons/icon-192.png" alt=""><span><b>Add to Home Screen</b><small>Tap <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> Share, then “Add to Home Screen”</small></span>`), 2500);
     window.addEventListener('hashchange', route);
     route();
   }
