@@ -379,16 +379,12 @@
     const st = T.server_id || S.cfg.state;
     app.innerHTML = `<h1 class="pt"><span class="pt-ico" style="background:#FBCFE8"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#9D174D" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>Search players</h1>
       <p class="sub">Our members by name or old name, plus the state's court and top commanders</p>
-      <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6576" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" placeholder="Type a player name…" aria-label="Player name" value="${esc(SQ)}" autocomplete="off"></label>
-      ${!q ? `<p class="muted" style="text-align:center;padding:16px 0">Start typing to search</p>` : `
+      ${!q ? `<p class="muted" style="text-align:center;padding:16px 0">Type a name in the search box at the top</p>` : `
       <h2 class="sec">Our members <span class="muted">${ours.length}</span></h2>
       ${ours.length ? `<div class="card mlist">${ours.map((m, j) => `<a class="anim" style="--i:${j}" href="#m/${m.uid}"><span class="i"></span>${av(m.name)}<span style="min-width:0"><span class="nm">${esc(m.name)}</span><span class="meta"><span class="badge r${m.rank}">R${m.rank ?? '?'}</span>${esc([m.office, 'HQ ' + (m.hq ?? '?')].filter(Boolean).join(' · '))}</span></span><b>${fmt(m.power)}</b></a>`).join('')}</div>` : '<p class="muted">No members match.</p>'}
       ${others.length ? `<h2 class="sec">Elsewhere in State #${esc(st)}</h2><div class="card mlist">${others.map((x, j) => `<a class="anim" style="--i:${j}" href="https://lastzradar.com/profile?server=${encodeURIComponent(st)}&uid=${encodeURIComponent(x.uid)}" target="_blank" rel="noopener"><span class="i"></span>${av(x.name)}<span style="min-width:0"><span class="nm">${esc(x.name)} <span class="muted">[${esc(x.abbr || '')}]</span></span><span class="meta">${esc(x.sub)}</span></span><b>↗</b></a>`).join('')}</div>` : ''}`}
       <section class="credit"><div><b>Looking for someone else?</b><p>Last Z Radar can search every commander and alliance in every state.</p></div>
         <div class="credit-btns"><a class="btn alt" href="https://lastzradar.com/" target="_blank" rel="noopener">Search on Last Z Radar ↗</a></div></section>`;
-    const el = app.querySelector('#sq');
-    el.oninput = e => { SQ = e.target.value; const p = el.selectionStart; renderSearch(); const n = app.querySelector('#sq'); n.focus(); n.setSelectionRange(p, p); };
-    if (!q) el.focus();
   }
 
   // ---------- router ----------
@@ -406,7 +402,8 @@
       else if (r === 'm') await renderMember(arg);
       else await renderRanking();
     } catch (e) { console.error(e); app.innerHTML = `<div class="card empty"><p>Something went wrong loading the data.</p><p class="muted">${esc(e.message)}</p></div>`; }
-    if (r !== 'm') window.scrollTo(0, 0);
+    if (r !== 'm' && r !== 'search') window.scrollTo(0, 0);
+    if (r !== 'search') { const hq = document.getElementById('hq'); if (hq && document.activeElement !== hq) { hq.value = ''; SQ = ''; } }
   }
 
   async function boot() {
@@ -419,6 +416,9 @@
     document.getElementById('foot').innerHTML = S.latest
       ? `Data from <a href="https://lastzradar.com" target="_blank" rel="noopener">Last Z Radar</a> · updated ${ago(S.latest.taken_at)} · pulled daily just after reset`
       : `Data from <a href="https://lastzradar.com" target="_blank" rel="noopener">Last Z Radar</a>`;
+    const hq = document.getElementById('hq');
+    hq.addEventListener('input', () => { SQ = hq.value; if (location.hash !== '#search') location.hash = '#search'; else renderSearch(); });
+    hq.addEventListener('keydown', e => { if (e.key === 'Escape') { hq.value = ''; SQ = ''; hq.blur(); } });
     window.addEventListener('hashchange', route);
     route();
   }

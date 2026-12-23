@@ -187,7 +187,7 @@ h1.pt{display:flex;align-items:center;gap:10px}
 @keyframes glow{50%{box-shadow:0 0 0 6px rgba(227,169,43,.15)}}
 @keyframes float{50%{transform:translate(-20px,15px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media (max-width:440px){.brand b{display:none}.nav a{padding:8px 7px;font-size:13px}.top-in{padding:10px 12px}}
+@media (max-width:440px){.brand{font-size:14px}.nav a{font-size:13px}.top-in{padding:10px 12px}}
 /* state page */
 .pres{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px;border-radius:16px;background:linear-gradient(110deg,#0F1E46,#3B2F8F);color:#fff;box-shadow:0 10px 24px -12px rgba(15,30,70,.6)}
 .pres .t{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;color:#FBBF24;text-transform:uppercase}
@@ -208,5 +208,23 @@ h1.pt{display:flex;align-items:center;gap:10px}
 .tl-l{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
 .pres .nm{white-space:normal}
 @media (max-width:520px){.pres-st{width:100%;justify-content:space-around;border-top:1px solid rgba(255,255,255,.15);padding-top:10px}}
-.nav a.srch{display:inline-flex;align-items:center;padding:8px 9px}
-@media (max-width:440px){.nav a{padding:8px 6px}.nav a.srch{padding:8px 6px}}
+
+/* header with search on the left */
+.top-in{flex-wrap:wrap;row-gap:6px}
+.hsearch{order:0;flex:1 1 220px;max-width:300px;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#C7D2FE;transition:background .2s,border-color .2s,box-shadow .2s}
+.hsearch:focus-within{background:#fff;color:#1E40AF;border-color:#FBBF24;box-shadow:0 0 0 3px rgba(251,191,36,.35)}
+.hsearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-weight:600}
+.hsearch input::placeholder{color:#A5B4FC;font-weight:500}
+.hsearch:focus-within input{color:#121826}
+.hsearch input::-webkit-search-cancel-button{filter:invert(1)}
+.brand{order:1}
+.nav{order:2}
+@media (max-width:700px){
+  .hsearch{max-width:none}
+  .nav{flex-basis:100%;justify-content:space-between}
+  .nav a{flex:1;text-align:center;padding:8px 4px}
+  .brand b{display:inline}
+}
+@media (max-width:700px){.hsearch{flex:1 1 140px}.brand{font-size:14px}}
+@media (min-width:900px){.top-in{max-width:1200px}.nav{margin-left:auto}.brand{order:1}}
+.hsearch{min-width:0}.hsearch input{width:100%}
