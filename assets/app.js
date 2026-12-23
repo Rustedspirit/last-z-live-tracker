@@ -346,16 +346,16 @@
       <div class="tiles mt">${tiles.map(([l, v, c], i) => `<div class="card tile anim" style="--i:${i};--c:${c}"><div class="l">${l}</div><div class="v"${num(v) !== null && v > 100 ? ` data-count="${v}"` : ''}>${l === 'Average HQ' ? (v ?? '—') : fmt(v)}</div></div>`).join('')}</div>
       ${hist.length > 1 ? `<div class="grid2 mt"><div class="card" style="padding:12px 14px"><div class="tl-l">Commanders trend</div>${spark('commanders', '#2F6FED')}</div><div class="card" style="padding:12px 14px"><div class="tl-l">Top-10 strength trend</div>${spark('top10_power', '#B42318')}</div></div>` : ''}
       <h2 class="sec">Court</h2>
-      <div class="lead">${(T.court || []).map((c, i) => `<div class="cl anim${c.abbr === tag ? ' ours' : ''}" style="--i:${i}">${av(c.name)}<span style="min-width:0"><span class="t">${esc(c.title)}</span><span class="nm">${esc(c.name)} <span class="muted" style="font-weight:600">[${esc(c.abbr || '')}]</span></span></span></div>`).join('')}</div>
+      <div class="lead">${(T.court || []).map((c, i) => `<div class="cl anim" style="--i:${i}">${av(c.name)}<span style="min-width:0"><span class="t">${esc(c.title)}</span><span class="nm">${esc(c.name)} <span class="muted" style="font-weight:600">[${esc(c.abbr || '')}]</span></span></span></div>`).join('')}</div>
       <h2 class="sec">Top alliances</h2>
-      <div class="rk">${(T.top_alliances || []).slice(0, 10).map((a, i) => `<div class="row anim${i < 3 ? ' g' + (i + 1) : ''}${a.abbr === tag ? ' ours' : ''}" style="--i:${i}"><span class="medal">${a.pos}</span>
-        <span class="who">${av(a.abbr || a.name)}<span style="min-width:0;flex:1"><span class="nm">[${esc(a.abbr)}] ${esc(a.name)}${a.abbr === tag ? ' <span class="youtag">us</span>' : ''}</span><span class="ds">${esc(a.leader || '')} · ${a.members ?? '?'}/${a.max_members ?? 100}</span>
+      <div class="rk">${(T.top_alliances || []).slice(0, 10).map((a, i) => `<div class="row anim${i < 3 ? ' g' + (i + 1) : ''}" style="--i:${i}"><span class="medal">${a.pos}</span>
+        <span class="who">${av(a.abbr || a.name)}<span style="min-width:0;flex:1"><span class="nm">[${esc(a.abbr)}] ${esc(a.name)}</span><span class="ds">${esc(a.leader || '')} · ${a.members ?? '?'}/${a.max_members ?? 100}</span>
         <span class="rbar"><i style="width:${(100 * (a.value || 0) / ((T.top_alliances[0] || {}).value || 1)).toFixed(1)}%;background:#2F6FED"></i></span></span></span>
         <span class="val"><b>${fmt(a.value)}</b></span></div>`).join('')}</div>
       <h2 class="sec">Top commanders</h2>
       <div class="rk">${(T.top_players || []).slice(0, 10).map((p, i) => { const ourP = mine.has(String(p.entity_id)); const tagName = ourP ? 'a' : 'div';
-        return `<${tagName} class="row anim${i < 3 ? ' g' + (i + 1) : ''}${ourP ? ' ours' : ''}" style="--i:${i}"${ourP ? ` href="#m/${p.entity_id}"` : ''}><span class="medal">${p.pos}</span>
-        <span class="who">${av(p.name)}<span style="min-width:0;flex:1"><span class="nm">${esc(p.name)}</span><span class="ds">[${esc(p.abbr || '—')}]${ourP ? ' · our member' : ''}</span></span></span>
+        return `<${tagName} class="row anim${i < 3 ? ' g' + (i + 1) : ''}" style="--i:${i}"${ourP ? ` href="#m/${p.entity_id}"` : ''}><span class="medal">${p.pos}</span>
+        <span class="who">${av(p.name)}<span style="min-width:0;flex:1"><span class="nm">${esc(p.name)}</span><span class="ds">[${esc(p.abbr || '—')}]</span></span></span>
         <span class="val"><b>${fmt(p.value)}</b></span></${tagName}>`; }).join('')}</div>
       <h2 class="sec">HQ levels <span class="muted" style="letter-spacing:0;text-transform:none;font-weight:600">· ${full(hqTot)} commanders</span></h2>
       <div class="card" style="padding:14px">${buckets.map((b, i) => `<div class="hqrow anim" style="--i:${i}"><span>${b.l}</span><span class="hqbar"><i style="width:${(b.n * 100 / bmax).toFixed(1)}%;background:${b.c}"></i></span><b>${full(b.n)}</b><small>${Math.round(b.n * 100 / hqTot)}%</small></div>`).join('')}</div>
