@@ -130,3 +130,60 @@ h2.sec{margin:20px 0 10px;font-size:12px;font-weight:700;letter-spacing:.1em;col
 .foot{color:var(--muted);font-size:12px;padding-bottom:32px}
 .foot a{color:var(--blue)}
 @media (min-width:640px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.lead{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ---------- colour + motion layer ---------- */
+body{background:#EEF2FA}
+.top{background:#0F1E46;border-bottom:0;box-shadow:0 2px 12px rgba(15,30,70,.25)}
+.top::after{content:"";display:block;height:3px;background:linear-gradient(90deg,#F59E0B,#EF4444,#8B5CF6,#3B82F6,#10B981);background-size:200% 100%;animation:slide 8s linear infinite}
+.brand{color:#fff}
+.brand b{color:#FBBF24}
+.nav a{color:#C7D2FE}
+.nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.nav a.on{color:#0F1E46;background:#FBBF24}
+.card{box-shadow:0 1px 2px rgba(15,30,70,.06),0 4px 14px rgba(15,30,70,.05);border-color:#E2E8F5}
+h1.pt{display:flex;align-items:center;gap:10px}
+.pt-ico{width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.chip.on{background:var(--c,#2F6FED);border-color:var(--c,#2F6FED);box-shadow:0 4px 12px -4px var(--c,#2F6FED)}
+.chip{transition:transform .15s,background .2s,box-shadow .2s}
+.chip:active{transform:scale(.96)}
+.seg button.on{background:#0F1E46;color:#fff}
+.row{transition:transform .15s,box-shadow .15s;box-shadow:0 1px 2px rgba(15,30,70,.05)}
+.row:hover{transform:translateY(-2px);box-shadow:0 8px 20px -8px rgba(15,30,70,.25)}
+.row.g1{background:linear-gradient(100deg,#FDE68A,#FEF3C7 70%)}
+.row.g2{background:linear-gradient(100deg,#C7D7F5,#E8EFFB 70%)}
+.row.g3{background:linear-gradient(100deg,#F6C7A7,#FBE5D6 70%)}
+.row.g1 .medal{box-shadow:0 0 0 3px rgba(227,169,43,.35);animation:glow 2.4s ease-in-out infinite}
+.rbar{display:block;height:4px;border-radius:2px;background:rgba(15,30,70,.08);margin-top:5px;overflow:hidden}
+.rbar i{display:block;height:100%;border-radius:2px;transform-origin:left;animation:grow .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 35ms + 150ms)}
+.av{border:1px solid transparent}
+.tile{border-top:4px solid var(--c,#2F6FED)}
+.tile .v{color:var(--c,#121826)}
+.bigav{border:3px solid #FBBF24;box-shadow:0 6px 18px -6px rgba(15,30,70,.35)}
+.lead a{transition:transform .15s}
+.lead a:hover{transform:translateY(-2px)}
+.lead a.r5{background:linear-gradient(100deg,#FDE68A,#FEF3C7)}
+.mlist a{transition:background .15s}
+.mlist a:hover{background:#F5F8FF}
+.colbtn.on{background:#0F1E46}
+.tbl td.on{background:none;outline:2px solid rgba(15,30,70,.08);outline-offset:-2px}
+.meb{margin-top:12px;height:36px;padding:0 14px;border-radius:999px;border:1px dashed #94A3B8;background:transparent;color:var(--ink2);font-weight:600;cursor:pointer}
+.credit{margin-top:24px;padding:18px;border-radius:16px;background:#0F1E46;color:#E0E7FF;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.credit::before{content:"";position:absolute;inset:-40% -10% auto auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(251,191,36,.35),transparent 70%);animation:float 7s ease-in-out infinite}
+.credit b{color:#fff;font-size:16px}
+.credit p{margin:4px 0 0;font-size:13px;color:#C7D2FE}
+.credit-btns{display:flex;flex-wrap:wrap;gap:8px;position:relative}
+.btn{display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:13px;transition:background .15s,transform .15s}
+.btn:hover{background:rgba(255,255,255,.22);transform:translateY(-1px)}
+.btn.alt{background:#FBBF24;color:#0F1E46}
+.btn.sm{height:34px;background:#EEF2FA;color:#1E40AF}
+.foot a{color:#1E40AF;font-weight:600}
+/* entrance */
+.anim{animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 35ms)}
+#app>*{animation:fadeIn .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes slide{to{background-position:200% 0}}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(227,169,43,.15)}}
+@keyframes float{50%{transform:translate(-20px,15px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

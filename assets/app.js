@@ -54,7 +54,23 @@
     if (s < 90) return 'just now'; if (s < 3600) return Math.round(s / 60) + 'm ago';
     if (s < 86400) return Math.round(s / 3600) + 'h ago'; return Math.round(s / 86400) + 'd ago';
   }
-  const isMe = uid => S.cfg && S.cfg.me_uid && String(uid) === String(S.cfg.me_uid);
+  let ME = ''; try { ME = localStorage.getItem('lzt_me') || ''; } catch (e) {}
+  const isMe = uid => !!ME && String(uid) === ME;
+  const setMe = uid => { ME = uid || ''; try { uid ? localStorage.setItem('lzt_me', uid) : localStorage.removeItem('lzt_me'); } catch (e) {} };
+  const PAL = [['#DBEAFE','#1E40AF'],['#FCE7F3','#9D174D'],['#DCFCE7','#166534'],['#FEF3C7','#92400E'],['#EDE9FE','#5B21B6'],['#CFFAFE','#155E75'],['#FFE4E6','#9F1239'],['#E0E7FF','#3730A3'],['#FFEDD5','#9A3412'],['#D1FAE5','#065F46']];
+  const avc = n => { let h = 0; for (const c of String(n)) h = (h * 31 + c.codePointAt(0)) >>> 0; const [b, f] = PAL[h % PAL.length]; return `background:${b};color:${f};border-color:${b}`; };
+  const av = (n, cls = 'av') => `<span class="${cls}" style="${avc(n)}">${esc(initials(n))}</span>`;
+  const credit = () => `<section class="credit"><div><b>Want to see more?</b><p>Live world map, State vs State attendance and every state, all on Last Z Radar. All data here comes from them.</p></div>
+    <div class="credit-btns"><a class="btn" href="https://lastzradar.com/map?server=273" target="_blank" rel="noopener">World map ↗</a><a class="btn" href="https://lastzradar.com/svs" target="_blank" rel="noopener">SvS ↗</a><a class="btn alt" href="https://lastzradar.com/" target="_blank" rel="noopener">Visit Last Z Radar ↗</a></div></section>`;
+  function countUp(root) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    root.querySelectorAll('[data-count]').forEach(el => {
+      const end = Number(el.dataset.count); if (!isFinite(end)) return;
+      const t0 = performance.now(), dur = 700;
+      const tick = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(Math.round(end * e)); if (k < 1) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    });
+  }
 
   async function getJSON(url, fresh) {
     const r = await fetch(url + (fresh ? '?t=' + Date.now() : ''), { cache: fresh ? 'no-store' : 'default' });
@@ -76,7 +92,7 @@
   // ---------- layout ----------
   function chips(list, cur, attr) {
     return `<div class="chips">${list.map(([id, label, n]) =>
-      `<button class="chip${id === cur ? ' on' : ''}" data-${attr}="${id}">${esc(label)}${n != null ? ` <span class="n">${n}</span>` : ''}</button>`).join('')}</div>`;
+      `<button class="chip${id === cur ? ' on' : ''}" style="--c:${COLORS[id] || '#2F6FED'}" data-${attr}="${id}">${esc(label)}${n != null ? ` <span class="n">${n}</span>` : ''}</button>`).join('')}</div>`;
   }
   function seg(list, cur, attr) {
     return `<div class="seg">${list.map(([id, label]) => `<button class="${id === cur ? 'on' : ''}" data-${attr}="${id}">${label}</button>`).join('')}</div>`;
@@ -99,22 +115,23 @@
     const show = rows.slice(0, 100);
     const asOpts = [['live', 'Latest (' + ago(S.latest.taken_at) + ')']].concat(ds.slice().reverse().map(d => [d, nice(d)]));
     const sinceOpts = [['', 'No comparison']].concat(ds.slice().reverse().map(d => [d, nice(d)]));
+    const top = Math.max(1, ...rows.map(r => Math.abs(r.v || 0)));
     const row = (r, i) => {
       const g = i < 3 ? ' g' + (i + 1) : isMe(r.m.uid) ? ' me' : '';
       const sub = [r.m.office, 'R' + (r.m.rank || '?'), 'HQ ' + (r.m.hq ?? '?')].filter(Boolean).join(' · ');
       const dl = r.d === null ? '' : `<span class="dl ${cls(r.d)}">${r.d > 0 ? '▲ ' : r.d < 0 ? '▼ ' : ''}${r.d === 0 ? 'no change' : sfmt(r.d)}</span>`;
-      return `<a class="row${g}" href="#m/${r.m.uid}"><span class="medal">${i + 1}</span>
-        <span class="who"><span class="av">${esc(initials(r.m.name))}</span><span style="min-width:0"><span class="nm">${esc(r.m.name)}</span><span class="ds">${esc(sub)}${isMe(r.m.uid) ? ' · You' : ''}</span></span></span>
+      return `<a class="row anim${g}" style="--i:${Math.min(i, 20)}" href="#m/${r.m.uid}"><span class="medal">${i + 1}</span>
+        <span class="who">${av(r.m.name)}<span style="min-width:0;flex:1"><span class="nm">${esc(r.m.name)}</span><span class="ds">${esc(sub)}${isMe(r.m.uid) ? ' · You' : ''}</span><span class="rbar"><i style="width:${((Math.abs(r.v || 0)) * 100 / top).toFixed(1)}%;background:${COLORS[u.stat]}"></i></span></span></span>
         <span class="val"><b>${u.stat === 'hq' || u.stat === 'vip' ? full(r.v) : fmt(r.v)}</b>${dl}</span></a>`;
     };
-    app.innerHTML = `<h1>Ranking</h1><p class="sub">${esc(S.cfg.title)} · ${rows.length} members · highest first</p>
+    app.innerHTML = `<h1 class="pt"><span class="pt-ico" style="background:#FDE68A"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Ranking</h1><p class="sub">${esc(S.cfg.title)} · ${rows.length} members · highest first</p>
       ${chips(STATS, u.stat, 'rstat')}
       <div class="grid2 mt">
         <label class="field">As of<select id="asOf">${asOpts.map(([v, l]) => `<option value="${v}"${v === u.asOf ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
         <label class="field">Change since<select id="since">${sinceOpts.map(([v, l]) => `<option value="${v}"${v === u.since ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
       </div>
       <div class="rk-head"><span>RANK</span><span>COMMANDER</span><span>${esc(LABEL[u.stat].toUpperCase())}</span></div>
-      <div class="rk">${show.map(row).join('')}${meRow >= 100 ? `<p class="muted" style="text-align:center">· · ·</p>${row(rows[meRow], meRow)}` : ''}</div>`;
+      <div class="rk">${show.map(row).join('')}${meRow >= 100 ? `<p class="muted" style="text-align:center">· · ·</p>${row(rows[meRow], meRow)}` : ''}</div>${credit()}`;
     app.querySelectorAll('[data-rstat]').forEach(b => b.onclick = () => { u.stat = b.dataset.rstat; renderRanking(); });
     app.querySelector('#asOf').onchange = e => { u.asOf = e.target.value; renderRanking(); };
     app.querySelector('#since').onchange = e => { u.since = e.target.value; renderRanking(); };
@@ -165,9 +182,11 @@
     const rows = members.map(m => ({ m, c: Object.fromEntries(cols.map(c => [c.key, val(m, c.key)])) }))
       .sort((x, y) => (y.c[sortKey] ?? -Infinity) - (x.c[sortKey] ?? -Infinity));
     const noData = !startSnap || !endSnap;
+    const colMax = Object.fromEntries(cols.map(c => [c.key, Math.max(1, ...rows.map(r => Math.abs(r.c[c.key] || 0)))]));
+    const heat = (v, k) => { if (!v) return ''; const a = (0.08 + 0.32 * Math.abs(v) / colMax[k]).toFixed(2); return v > 0 ? `background:rgba(16,185,129,${a})` : `background:rgba(239,68,68,${a})`; };
     const when = (aa && aa !== a ? 'since ' : '') + (a === b ? nice(aa || a) : `${nice(aa || a)} – ${nice(b)}`);
     const opt = (list, cur) => list.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('');
-    app.innerHTML = `<h1>Changes</h1><p class="sub">Each day runs reset to reset (02:00 UTC)</p>
+    app.innerHTML = `<h1 class="pt"><span class="pt-ico" style="background:#BBF7D0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>Changes</h1><p class="sub">Each day runs reset to reset (02:00 UTC)</p>
       ${seg([['week', 'Week'], ['day', 'Day'], ['range', 'Date range']], u.mode, 'mode')}
       <div class="mt">${u.mode === 'week' ? `<label class="field">Week<select id="wk">${opt(weeks.map(w => [w, nice(w) + ' – ' + nice(addDays(w, 6))]), u.week)}</select></label>`
         : u.mode === 'day' ? `<label class="field">Day<input type="date" id="dy" min="${first}" max="${last}" value="${u.day}"></label>`
@@ -176,7 +195,7 @@
       <p class="sub" style="margin-top:6px">Ranked by <b>${esc(single ? LABEL[u.stat] : LABEL[sortKey])}</b>${single && sortKey !== 'tot' ? ' on ' + esc(cols.find(c => c.key === sortKey).label) : ''}, ${esc(when)}, highest first. Tap a column to rank by it.</p>
       ${noData ? `<div class="card empty"><p class="muted">Not enough snapshots for ${esc(when)} yet. Changes need a pull at the start and end of the period.</p></div>` : `
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th class="sticky" scope="col">MEMBER</th>${cols.map(c => `<th scope="col"><button class="colbtn${c.key === sortKey ? ' on' : ''}" data-col="${c.key}">${esc(c.label)}${c.key === sortKey ? ' ↓' : ''}</button></th>`).join('')}</tr></thead>
-      <tbody>${rows.map((r, i) => `<tr><th class="sticky" scope="row"><a href="#m/${r.m.uid}"><span class="pos${i < 3 ? ' p' + (i + 1) : ''}">${i + 1}</span><span class="tn">${esc(r.m.name)}</span></a></th>${cols.map(c => { const v = r.c[c.key]; return `<td class="${cls(v)}${c.key === sortKey ? ' on' : ''}">${sfmt(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`}`;
+      <tbody>${rows.map((r, i) => `<tr class="anim" style="--i:${Math.min(i, 20)}"><th class="sticky" scope="row"><a href="#m/${r.m.uid}"><span class="pos${i < 3 ? ' p' + (i + 1) : ''}">${i + 1}</span><span class="tn">${esc(r.m.name)}</span></a></th>${cols.map(c => { const v = r.c[c.key]; return `<td class="${cls(v)}${c.key === sortKey ? ' on' : ''}" style="${heat(v, c.key)}">${sfmt(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`}${credit()}`;
     app.querySelectorAll('[data-mode]').forEach(x => x.onclick = () => { u.mode = x.dataset.mode; u.sort = ''; renderChanges(); });
     app.querySelectorAll('[data-cstat]').forEach(x => x.onclick = () => { u.stat = x.dataset.cstat; u.sort = ''; renderChanges(); });
     app.querySelectorAll('[data-col]').forEach(x => x.onclick = () => { u.sort = x.dataset.col; renderChanges(); });
@@ -198,15 +217,16 @@
     app.innerHTML = `<div class="card ally">
         <svg width="52" height="60" viewBox="0 0 84 96" aria-hidden="true"><path d="M42 4 L78 16 V48 C78 70 62 84 42 92 C22 84 6 70 6 48 V16 Z" fill="#1F3B7A"/><path d="M42 14 L68 23 V48 C68 64 57 75 42 81 C27 75 16 64 16 48 V23 Z" fill="#2F6FED"/><text x="42" y="57" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="19" fill="#fff">${esc((A.tag || S.cfg.tag).slice(0, 4))}</text></svg>
         <div style="min-width:0"><h1 style="font-size:20px">[${esc(A.tag || S.cfg.tag)}] ${esc(A.name || '')}</h1>
-        <p class="sub" style="margin:0">${fmt(A.power)} power · State ${esc(A.server || S.cfg.state)}<br>${A.member_count ?? all.length} / ${A.max_members ?? 100} members</p></div></div>
+        <p class="sub" style="margin:0">${fmt(A.power)} power · State ${esc(A.server || S.cfg.state)}<br>${A.member_count ?? all.length} / ${A.max_members ?? 100} members</p>
+        <div class="credit-btns" style="margin-top:10px"><a class="btn sm" href="https://lastzradar.com/map?server=273" target="_blank" rel="noopener">World map ↗</a><a class="btn sm" href="https://lastzradar.com/svs" target="_blank" rel="noopener">SvS ↗</a></div></div></div>
       <h2 class="sec">Leadership</h2>
-      <div class="lead">${leaders.map(m => `<a class="${m.rank === 5 ? 'r5' : ''}" href="#m/${m.uid}"><span class="av">${esc(initials(m.name))}</span><span style="min-width:0"><span class="t">${esc(m.office || 'R' + m.rank)}${m.rank === 5 && m.office ? ' · R5' : ''}</span><span class="nm">${esc(m.name)}</span></span></a>`).join('')}</div>
+      <div class="lead">${leaders.map((m, i) => `<a class="anim ${m.rank === 5 ? 'r5' : ''}" style="--i:${i}" href="#m/${m.uid}">${av(m.name)}<span style="min-width:0"><span class="t">${esc(m.office || 'R' + m.rank)}${m.rank === 5 && m.office ? ' · R5' : ''}</span><span class="nm">${esc(m.name)}</span></span></a>`).join('')}</div>
       <h2 class="sec">Members <span class="muted">${all.length}</span></h2>
       <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6576" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Search member…" aria-label="Search member" value="${esc(u.q)}"></label>
       ${chips([['rank', 'Rank'], ['power', 'Power'], ['kills', 'Kills'], ['hq', 'HQ']], u.sort, 'msort')}
-      <div class="card mlist">${list.map(({ m, i }) => `<a href="#m/${m.uid}" class="${isMe(m.uid) ? 'me' : ''}"><span class="i">${i + 1}</span><span class="av">${esc(initials(m.name))}</span>
+      <div class="card mlist">${list.map(({ m, i }, j) => `<a href="#m/${m.uid}" class="anim${isMe(m.uid) ? ' me' : ''}" style="--i:${Math.min(j, 20)}"><span class="i">${i + 1}</span>${av(m.name)}
         <span style="min-width:0"><span class="nm">${esc(m.name)}</span><span class="meta"><span class="badge r${m.rank}">R${m.rank ?? '?'}</span>${esc([m.office, 'HQ ' + (m.hq ?? '?'), isMe(m.uid) ? 'You' : ''].filter(Boolean).join(' · '))}</span></span>
-        <b style="font-variant-numeric:tabular-nums">${u.sort === 'kills' ? fmt(m.kills) : fmt(m.power)}</b></a>`).join('') || '<p class="muted pad" style="text-align:center">No match</p>'}</div>`;
+        <b style="font-variant-numeric:tabular-nums">${u.sort === 'kills' ? fmt(m.kills) : fmt(m.power)}</b></a>`).join('') || '<p class="muted pad" style="text-align:center">No match</p>'}</div>${credit()}`;
     app.querySelectorAll('[data-msort]').forEach(b => b.onclick = () => { u.sort = b.dataset.msort; renderMembers(); });
     const qi = app.querySelector('#q');
     qi.oninput = e => { u.q = e.target.value; const p = qi.selectionStart; renderMembers(); const n = app.querySelector('#q'); n.focus(); n.setSelectionRange(p, p); };
@@ -224,10 +244,11 @@
     const rankIn = k => { const v = num(cur[k]); if (v === null) return null; return 1 + all.filter(x => num(x[k]) !== null && x[k] > v).length; };
     const pill = (k) => { const r = rankIn(k); return r ? `<span class="pill${r <= 3 ? ' gold' : ''}">#${r} in alliance</span>` : ''; };
     const head = `<a class="back" href="#members">← Members</a>
-      <div class="card hero"><div class="bigav">${esc(initials(cur.name))}</div><h1>${esc(cur.name)}</h1>
+      <div class="card hero"><div class="bigav" style="${avc(cur.name)}">${esc(initials(cur.name))}</div><h1>${esc(cur.name)}</h1>
       <p class="sub" style="margin:2px 0 0">${esc(['R' + (cur.rank ?? '?'), cur.office, cur.country].filter(Boolean).join(' · '))}${m ? '' : ' · <b>left the alliance</b>'}</p>
       <p class="sub" style="margin:2px 0 14px">Updated ${ago(S.latest.taken_at)}${m && m.previous_names && m.previous_names.length ? ' · was ' + esc(m.previous_names.map(p => p.name || p).join(', ')) : ''}</p>
-      ${seg([['overview', 'Overview'], ['history', 'History']], u.tab, 'ptab')}</div>`;
+      ${seg([['overview', 'Overview'], ['history', 'History']], u.tab, 'ptab')}
+      <button class="meb" id="meb">${isMe(uid) ? '✓ This is me · undo' : 'This is me'}</button></div>`;
     let body = '';
     if (u.tab === 'overview') {
       const pb = [['build', 'Buildings', '#2F6FED'], ['research', 'Research', '#7FA6F5'], ['troops', 'Troops', '#E3A92B'], ['hero', 'Heroes', '#1F3B7A'], ['vehicle', 'Vehicles', '#9AA5B5']];
@@ -235,10 +256,10 @@
       const sq = (m && m.squads) || [];
       const won = num(cur.won), lost = num(cur.blost);
       body = `<div class="tiles mt">
-        <div class="card tile"><div class="l">Power</div><div class="v">${fmt(cur.power)}</div><div class="s">${full(cur.power)}</div>${pill('power')}</div>
-        <div class="card tile"><div class="l">Kills</div><div class="v">${fmt(cur.kills)}</div><div class="s">${full(cur.kills)}</div>${pill('kills')}</div>
-        <div class="card tile"><div class="l">Hero power</div><div class="v">${fmt(cur.hero)}</div><div class="s">${m && m.top_hero ? 'Top hero ' + esc(m.top_hero.name) + ' · ' + fmt(m.top_hero.power) : '&nbsp;'}</div>${pill('hero')}</div>
-        <div class="card tile"><div class="l">HQ level</div><div class="v">${cur.hq ?? '—'}</div><div class="s">VIP ${cur.vip ?? '—'}</div>${pill('hq')}</div></div>
+        <div class="card tile" style="--c:${COLORS.power}"><div class="l">Power</div><div class="v" data-count="${cur.power}">${fmt(cur.power)}</div><div class="s">${full(cur.power)}</div>${pill('power')}</div>
+        <div class="card tile" style="--c:${COLORS.kills}"><div class="l">Kills</div><div class="v" data-count="${cur.kills}">${fmt(cur.kills)}</div><div class="s">${full(cur.kills)}</div>${pill('kills')}</div>
+        <div class="card tile" style="--c:${COLORS.hero}"><div class="l">Hero power</div><div class="v" data-count="${cur.hero}">${fmt(cur.hero)}</div><div class="s">${m && m.top_hero ? 'Top hero ' + esc(m.top_hero.name) + ' · ' + fmt(m.top_hero.power) : '&nbsp;'}</div>${pill('hero')}</div>
+        <div class="card tile" style="--c:${COLORS.hq}"><div class="l">HQ level</div><div class="v">${cur.hq ?? '—'}</div><div class="s">VIP ${cur.vip ?? '—'}</div>${pill('hq')}</div></div>
         <div class="card kv mt">
           <div><span>Peak power</span><b>${full(cur.max_power)}</b></div>
           <div><span>Battles won</span><b>${full(won)}${won !== null && lost !== null && won + lost > 0 ? ` <span class="up">(${Math.round(won * 100 / (won + lost))}%)</span>` : ''}</b></div>
@@ -285,7 +306,9 @@
             : `<div class="ev"><span class="k"><i style="background:${COLORS[x.k]}"></i>${esc(LABEL[x.k])}</span><b class="${cls(x.b - x.a)}">${sfmt(x.b - x.a)}</b><small>${fmt(x.a)} → ${fmt(x.b)}</small><span></span></div>`).join('')}</div></div></div>`).join('')}</div>`
           : `<div class="card empty mt"><p class="muted">No changes recorded yet. History builds up with each daily pull.</p></div>`}`;
     }
-    app.innerHTML = head + body;
+    app.innerHTML = head + body + credit();
+    countUp(app);
+    const mb = app.querySelector('#meb'); if (mb) mb.onclick = () => { setMe(isMe(uid) ? '' : String(uid)); renderMember(uid); };
     app.querySelectorAll('[data-ptab]').forEach(b => b.onclick = () => { u.tab = b.dataset.ptab; renderMember(uid); });
     app.querySelectorAll('[data-pcat]').forEach(b => b.onclick = () => { u.cat = b.dataset.pcat; renderMember(uid); });
   }
