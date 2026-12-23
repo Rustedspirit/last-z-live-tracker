@@ -126,6 +126,7 @@ def main():
             "seen_on_map_at": (p or {}).get("seen_on_map_at"), "avatar": (p or {}).get("avatar"),
             "top_hero": top_hero((p or {}).get("squads")), "squads": slim_squads((p or {}).get("squads")),
             "updated_at": (p or {}).get("updated_at"),
+            "state_ranks": [{k: r.get(k) for k in ("board", "label", "pos", "value")} for r in (p or {}).get("ranks") or []],
         })
         if i % 10 == 0:
             print(f"  {i}/{len(a['members'])}")

@@ -187,3 +187,4 @@ h1.pt{display:flex;align-items:center;gap:10px}
 @keyframes glow{50%{box-shadow:0 0 0 6px rgba(227,169,43,.15)}}
 @keyframes float{50%{transform:translate(-20px,15px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:440px){.brand b{display:none}.nav a{padding:8px 7px;font-size:13px}.top-in{padding:10px 12px}}

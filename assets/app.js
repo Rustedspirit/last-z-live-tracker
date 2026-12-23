@@ -313,6 +313,28 @@
     app.querySelectorAll('[data-pcat]').forEach(b => b.onclick = () => { u.cat = b.dataset.pcat; renderMember(uid); });
   }
 
+  // ---------- State ----------
+  function renderState() {
+    if (!S.latest) { app.innerHTML = `<h1>State</h1>${empty()}`; return; }
+    const A = S.latest.alliance || {}, st = A.server || S.cfg.state;
+    const ar = A.ranks || [];
+    const boards = {};
+    (S.latest.members || []).forEach(m => (m.state_ranks || []).forEach(r => {
+      if (!r || !r.pos) return; (boards[r.board] = boards[r.board] || { label: r.label || r.board, rows: [] }).rows.push({ m, pos: r.pos, value: r.value });
+    }));
+    const bl = Object.values(boards).map(b => ({ ...b, rows: b.rows.sort((x, y) => x.pos - y.pos).slice(0, 10) }));
+    const tint = ['#2F6FED', '#B42318', '#7A5AF8', '#0B7A43', '#E3A92B'];
+    app.innerHTML = `<h1 class="pt"><span class="pt-ico" style="background:#C7D2FE"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#3730A3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></span>State #${esc(st)}</h1>
+      <p class="sub">How ${esc(S.cfg.title)} and its members stand in the state</p>
+      <div class="tiles">${ar.map((r, i) => `<div class="card tile anim" style="--i:${i};--c:${tint[i % tint.length]}"><div class="l">${esc(r.label)}</div><div class="v">#${r.pos}</div><div class="s">${fmt(r.value)} in State ${esc(st)}</div></div>`).join('')}
+        <div class="card tile anim" style="--i:${ar.length};--c:#0B7A43"><div class="l">Members</div><div class="v">${A.member_count ?? '—'}</div><div class="s">of ${A.max_members ?? 100}</div></div></div>
+      ${bl.length ? bl.map(b => `<h2 class="sec">Our members · ${esc(b.label)} in state</h2>
+        <div class="card mlist">${b.rows.map((r, j) => `<a class="anim" style="--i:${j}" href="#m/${r.m.uid}"><span class="i">#${r.pos}</span>${av(r.m.name)}<span style="min-width:0"><span class="nm">${esc(r.m.name)}</span><span class="meta">${esc(['R' + (r.m.rank ?? '?'), r.m.office].filter(Boolean).join(' · '))}</span></span><b style="font-variant-numeric:tabular-nums">${fmt(r.value)}</b></a>`).join('')}</div>`).join('')
+        : `<div class="card empty mt"><p class="muted">Members' state rankings appear after the next daily pull.</p></div>`}
+      <section class="credit" style="margin-top:20px"><div><b>President, court and the full state picture</b><p>The President, court officials, commander count, HQ spread and state-wide rankings live on Last Z Radar's state page. They aren't part of their API, so open them there.</p></div>
+        <div class="credit-btns"><a class="btn alt" href="https://lastzradar.com/state?server=${encodeURIComponent(st)}" target="_blank" rel="noopener">State #${esc(st)} on Last Z Radar ↗</a><a class="btn" href="https://lastzradar.com/map?server=${encodeURIComponent(st)}" target="_blank" rel="noopener">Live map ↗</a><a class="btn" href="https://lastzradar.com/svs" target="_blank" rel="noopener">SvS ↗</a></div></section>`;
+  }
+
   // ---------- router ----------
   let lastUid = null;
   async function route() {
@@ -323,6 +345,7 @@
     try {
       if (r === 'changes') await renderChanges();
       else if (r === 'members') renderMembers();
+      else if (r === 'state') renderState();
       else if (r === 'm') await renderMember(arg);
       else await renderRanking();
     } catch (e) { console.error(e); app.innerHTML = `<div class="card empty"><p>Something went wrong loading the data.</p><p class="muted">${esc(e.message)}</p></div>`; }
