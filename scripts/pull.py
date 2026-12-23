@@ -95,6 +95,18 @@ def record(m, p):
     }
 
 
+def fetch_state(state):
+    """State overview (President, court, stats, top lists) from the public Last Z Radar
+    state page. Not part of their API, so it's fetched once a day and failures are ignored."""
+    req = urllib.request.Request(f"https://lastzradar.com/api/state/{state}", headers={"User-Agent": UA, "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r)
+    except Exception as e:  # noqa: BLE001
+        print(f"  state info not available ({e}); keeping the last copy", file=sys.stderr)
+        return None
+
+
 def game_day(now):
     return (now - timedelta(hours=RESET_HOUR_UTC)).date().isoformat()
 
@@ -161,6 +173,23 @@ def main():
         print(f"Saved snapshot {snap_path.name}")
     else:
         print("Snapshot for today already exists; refreshed latest.json only")
+    st = fetch_state(state)
+    if st:
+        st["fetched_at"] = taken
+        json.dump(st, open(DATA / "state.json", "w"), ensure_ascii=False, separators=(",", ":"))
+        if save:
+            hp = DATA / "state_history.json"
+            sh = json.loads(hp.read_text()) if hp.exists() else {"entries": []}
+            stats = st.get("stats") or {}
+            ours = next((a for a in st.get("top_alliances") or [] if a.get("abbr") == tag), None)
+            entry = {"day": day, "commanders": stats.get("commanders"), "active": stats.get("active"), "alliances": stats.get("alliances"),
+                     "avg_hq": stats.get("avg_hq"), "strength": st.get("strength"), "president": (st.get("king") or {}).get("name"),
+                     "our_pos": ours and ours.get("pos")}
+            sh["entries"] = [e for e in sh["entries"] if e["day"] != day] + [entry]
+            sh["entries"].sort(key=lambda e: e["day"])
+            json.dump(sh, open(hp, "w"), ensure_ascii=False, separators=(",", ":"))
+        print("Saved state info")
+
     index["updated_at"] = taken
     json.dump(index, open(index_path, "w"), indent=1)
     print(f"Done: {len(members)} members, quota {quota.get('used')}/{quota.get('limit')}")

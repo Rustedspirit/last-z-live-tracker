@@ -188,3 +188,23 @@ h1.pt{display:flex;align-items:center;gap:10px}
 @keyframes float{50%{transform:translate(-20px,15px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:440px){.brand b{display:none}.nav a{padding:8px 7px;font-size:13px}.top-in{padding:10px 12px}}
+/* state page */
+.pres{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px;border-radius:16px;background:linear-gradient(110deg,#0F1E46,#3B2F8F);color:#fff;box-shadow:0 10px 24px -12px rgba(15,30,70,.6)}
+.pres .t{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;color:#FBBF24;text-transform:uppercase}
+.pres .ds{color:#C7D2FE}
+.crown{width:52px;height:52px;border-radius:14px;background:#FBBF24;color:#0F1E46;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none;animation:glow 2.4s ease-in-out infinite}
+.pres-st{display:flex;gap:18px}
+.pres-st b{display:block;font-size:18px}
+.pres-st span{font-size:11px;color:#C7D2FE}
+.cl{display:flex;align-items:center;gap:10px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;min-width:0}
+.cl.ours,.row.ours{outline:2px solid #10B981;outline-offset:-2px}
+.youtag{display:inline-block;padding:0 6px;border-radius:6px;background:#10B981;color:#fff;font-size:11px;font-weight:800;vertical-align:1px}
+.spark{display:block;width:100%;height:56px;margin-top:6px}
+.hqrow{display:grid;grid-template-columns:78px 1fr 52px 36px;align-items:center;gap:10px;padding:6px 0;font-size:13px}
+.hqrow small{color:var(--muted);text-align:right}
+.hqrow b{text-align:right;font-variant-numeric:tabular-nums}
+.hqbar{height:10px;border-radius:5px;background:var(--line2);overflow:hidden}
+.hqbar i{display:block;height:100%;border-radius:5px;transform-origin:left;animation:grow .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 50ms + 150ms)}
+.tl-l{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.pres .nm{white-space:normal}
+@media (max-width:520px){.pres-st{width:100%;justify-content:space-around;border-top:1px solid rgba(255,255,255,.15);padding-top:10px}}

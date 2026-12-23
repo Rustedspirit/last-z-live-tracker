@@ -15,7 +15,7 @@
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   const app = document.getElementById('app');
-  const S = { cfg: null, index: { days: [] }, latest: null, snaps: {}, hist: {} };
+  const S = { cfg: null, index: { days: [] }, latest: null, state: null, snaps: {}, hist: {} };
   const UI = {
     rank: { stat: 'power', asOf: 'live', since: null },
     ch: { mode: 'week', stat: 'all', week: '', day: '', from: '', to: '', sort: '' },
@@ -315,24 +315,52 @@
 
   // ---------- State ----------
   function renderState() {
-    if (!S.latest) { app.innerHTML = `<h1>State</h1>${empty()}`; return; }
-    const A = S.latest.alliance || {}, st = A.server || S.cfg.state;
-    const ar = A.ranks || [];
-    const boards = {};
-    (S.latest.members || []).forEach(m => (m.state_ranks || []).forEach(r => {
-      if (!r || !r.pos) return; (boards[r.board] = boards[r.board] || { label: r.label || r.board, rows: [] }).rows.push({ m, pos: r.pos, value: r.value });
-    }));
-    const bl = Object.values(boards).map(b => ({ ...b, rows: b.rows.sort((x, y) => x.pos - y.pos).slice(0, 10) }));
-    const tint = ['#2F6FED', '#B42318', '#7A5AF8', '#0B7A43', '#E3A92B'];
-    app.innerHTML = `<h1 class="pt"><span class="pt-ico" style="background:#C7D2FE"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#3730A3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></span>State #${esc(st)}</h1>
-      <p class="sub">How ${esc(S.cfg.title)} and its members stand in the state</p>
-      <div class="tiles">${ar.map((r, i) => `<div class="card tile anim" style="--i:${i};--c:${tint[i % tint.length]}"><div class="l">${esc(r.label)}</div><div class="v">#${r.pos}</div><div class="s">${fmt(r.value)} in State ${esc(st)}</div></div>`).join('')}
-        <div class="card tile anim" style="--i:${ar.length};--c:#0B7A43"><div class="l">Members</div><div class="v">${A.member_count ?? '—'}</div><div class="s">of ${A.max_members ?? 100}</div></div></div>
-      ${bl.length ? bl.map(b => `<h2 class="sec">Our members · ${esc(b.label)} in state</h2>
-        <div class="card mlist">${b.rows.map((r, j) => `<a class="anim" style="--i:${j}" href="#m/${r.m.uid}"><span class="i">#${r.pos}</span>${av(r.m.name)}<span style="min-width:0"><span class="nm">${esc(r.m.name)}</span><span class="meta">${esc(['R' + (r.m.rank ?? '?'), r.m.office].filter(Boolean).join(' · '))}</span></span><b style="font-variant-numeric:tabular-nums">${fmt(r.value)}</b></a>`).join('')}</div>`).join('')
-        : `<div class="card empty mt"><p class="muted">Members' state rankings appear after the next daily pull.</p></div>`}
-      <section class="credit" style="margin-top:20px"><div><b>President, court and the full state picture</b><p>The President, court officials, commander count, HQ spread and state-wide rankings live on Last Z Radar's state page. They aren't part of their API, so open them there.</p></div>
-        <div class="credit-btns"><a class="btn alt" href="https://lastzradar.com/state?server=${encodeURIComponent(st)}" target="_blank" rel="noopener">State #${esc(st)} on Last Z Radar ↗</a><a class="btn" href="https://lastzradar.com/map?server=${encodeURIComponent(st)}" target="_blank" rel="noopener">Live map ↗</a><a class="btn" href="https://lastzradar.com/svs" target="_blank" rel="noopener">SvS ↗</a></div></section>`;
+    const T = S.state, A = (S.latest && S.latest.alliance) || {}, st = (T && T.server_id) || A.server || S.cfg.state;
+    const tag = A.tag || S.cfg.tag;
+    const link = `https://lastzradar.com/state?server=${encodeURIComponent(st)}`;
+    const ico = `<span class="pt-ico" style="background:#C7D2FE"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#3730A3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></span>`;
+    const more = `<section class="credit" style="margin-top:20px"><div><b>See even more about State #${esc(st)}</b><p>Rankings for every board, the live map and SvS attendance are on Last Z Radar, where all this data comes from.</p></div>
+      <div class="credit-btns"><a class="btn alt" href="${link}" target="_blank" rel="noopener">State #${esc(st)} on Last Z Radar ↗</a><a class="btn" href="https://lastzradar.com/map?server=${encodeURIComponent(st)}" target="_blank" rel="noopener">Live map ↗</a><a class="btn" href="https://lastzradar.com/svs" target="_blank" rel="noopener">SvS ↗</a></div></section>`;
+    if (!T) { app.innerHTML = `<h1 class="pt">${ico}State #${esc(st)}</h1><div class="card empty mt"><p class="muted">State info appears after the next pull.</p></div>${more}`; return; }
+    const K = T.king || {}, sx = T.stats || {};
+    const date = t => t ? new Date(t * 1000).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+    const left = t => { if (!t) return '—'; const s = t - Date.now() / 1000; if (s <= 0) return 'ended'; const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600); return d ? `${d}d ${h}h` : `${h}h ${Math.floor(s % 3600 / 60)}m`; };
+    const ageM = T.opened_at ? Math.floor((Date.now() / 1000 - T.opened_at) / (86400 * 30.44)) : null;
+    const mine = new Set((S.latest && S.latest.members || []).map(m => String(m.uid)));
+    const B = [['HQ 27+', 27, 99, '#2F6FED'], ['HQ 24–26', 24, 26, '#4F86F7'], ['HQ 20–23', 20, 23, '#7FA6F5'], ['HQ 17–19', 17, 19, '#2E9C8A'], ['HQ 14–16', 14, 16, '#E3A92B'], ['HQ 10–13', 10, 13, '#F59E0B'], ['HQ 6–9', 6, 9, '#C2410C'], ['HQ 1–5', 1, 5, '#9AA5B5']];
+    const hq = T.hq_levels || [], hqTot = hq.reduce((s, x) => s + x.n, 0) || 1;
+    const buckets = B.map(([l, lo, hi, c]) => ({ l, c, n: hq.filter(x => x.level >= lo && x.level <= hi).reduce((s, x) => s + x.n, 0) }));
+    const bmax = Math.max(1, ...buckets.map(b => b.n));
+    const hist = (T.history || []).slice(-28);
+    const spark = (key, color) => { if (hist.length < 2) return ''; const v = hist.map(h => h[key] || 0), lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1;
+      const pts = v.map((x, i) => `${(i * 300 / (v.length - 1)).toFixed(1)},${(52 - (x - lo) * 44 / r).toFixed(1)}`).join(' ');
+      return `<svg viewBox="0 0 300 56" preserveAspectRatio="none" class="spark" role="img" aria-label="trend"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`; };
+    const tiles = [['Commanders', sx.commanders ?? T.commanders, '#2F6FED'], ['Active today', sx.active ?? T.active, '#0B7A43'], ['Alliances', sx.alliances, '#7A5AF8'], ['Top-10 strength', T.strength, '#B42318'],
+      ['Average HQ', sx.avg_hq, '#E3A92B'], ['Highest HQ', sx.max_hq, '#1F3B7A'], ['Shielded now', sx.shielded, '#0891B2'], ['Upgrading HQ', sx.upgrading, '#DB2777']];
+    app.innerHTML = `<h1 class="pt">${ico}State #${esc(st)}</h1>
+      <p class="sub">Founded ${date(T.opened_at)}${ageM != null ? ` · ${ageM} months old` : ''} · updated ${ago(T.updated_at || T.fetched_at)}</p>
+      <section class="pres anim"><div class="crown" aria-hidden="true">♛</div>
+        <div style="min-width:0;flex:1"><span class="t">President</span><b class="nm" style="font-size:20px">${esc(K.name || '—')}</b>
+        <span class="ds">[${esc((K.alliance || {}).abbr || '')}] ${esc((K.alliance || {}).name || '')} · holds the Capital</span></div>
+        <div class="pres-st"><div><b>${left(K.term_end)}</b><span>term ends in</span></div><div><b>${T.capitol_wins ?? '—'}</b><span>capital wins</span></div></div></section>
+      <div class="tiles mt">${tiles.map(([l, v, c], i) => `<div class="card tile anim" style="--i:${i};--c:${c}"><div class="l">${l}</div><div class="v"${num(v) !== null && v > 100 ? ` data-count="${v}"` : ''}>${l === 'Average HQ' ? (v ?? '—') : fmt(v)}</div></div>`).join('')}</div>
+      ${hist.length > 1 ? `<div class="grid2 mt"><div class="card" style="padding:12px 14px"><div class="tl-l">Commanders trend</div>${spark('commanders', '#2F6FED')}</div><div class="card" style="padding:12px 14px"><div class="tl-l">Top-10 strength trend</div>${spark('top10_power', '#B42318')}</div></div>` : ''}
+      <h2 class="sec">Court</h2>
+      <div class="lead">${(T.court || []).map((c, i) => `<div class="cl anim${c.abbr === tag ? ' ours' : ''}" style="--i:${i}">${av(c.name)}<span style="min-width:0"><span class="t">${esc(c.title)}</span><span class="nm">${esc(c.name)} <span class="muted" style="font-weight:600">[${esc(c.abbr || '')}]</span></span></span></div>`).join('')}</div>
+      <h2 class="sec">Top alliances</h2>
+      <div class="rk">${(T.top_alliances || []).slice(0, 10).map((a, i) => `<div class="row anim${i < 3 ? ' g' + (i + 1) : ''}${a.abbr === tag ? ' ours' : ''}" style="--i:${i}"><span class="medal">${a.pos}</span>
+        <span class="who">${av(a.abbr || a.name)}<span style="min-width:0;flex:1"><span class="nm">[${esc(a.abbr)}] ${esc(a.name)}${a.abbr === tag ? ' <span class="youtag">us</span>' : ''}</span><span class="ds">${esc(a.leader || '')} · ${a.members ?? '?'}/${a.max_members ?? 100}</span>
+        <span class="rbar"><i style="width:${(100 * (a.value || 0) / ((T.top_alliances[0] || {}).value || 1)).toFixed(1)}%;background:#2F6FED"></i></span></span></span>
+        <span class="val"><b>${fmt(a.value)}</b></span></div>`).join('')}</div>
+      <h2 class="sec">Top commanders</h2>
+      <div class="rk">${(T.top_players || []).slice(0, 10).map((p, i) => { const ourP = mine.has(String(p.entity_id)); const tagName = ourP ? 'a' : 'div';
+        return `<${tagName} class="row anim${i < 3 ? ' g' + (i + 1) : ''}${ourP ? ' ours' : ''}" style="--i:${i}"${ourP ? ` href="#m/${p.entity_id}"` : ''}><span class="medal">${p.pos}</span>
+        <span class="who">${av(p.name)}<span style="min-width:0;flex:1"><span class="nm">${esc(p.name)}</span><span class="ds">[${esc(p.abbr || '—')}]${ourP ? ' · our member' : ''}</span></span></span>
+        <span class="val"><b>${fmt(p.value)}</b></span></${tagName}>`; }).join('')}</div>
+      <h2 class="sec">HQ levels <span class="muted" style="letter-spacing:0;text-transform:none;font-weight:600">· ${full(hqTot)} commanders</span></h2>
+      <div class="card" style="padding:14px">${buckets.map((b, i) => `<div class="hqrow anim" style="--i:${i}"><span>${b.l}</span><span class="hqbar"><i style="width:${(b.n * 100 / bmax).toFixed(1)}%;background:${b.c}"></i></span><b>${full(b.n)}</b><small>${Math.round(b.n * 100 / hqTot)}%</small></div>`).join('')}</div>
+      ${more}`;
+    countUp(app);
   }
 
   // ---------- router ----------
@@ -358,6 +386,7 @@
     document.title = `[${S.cfg.tag}] Tracker`;
     try { S.index = await getJSON('data/index.json', true); } catch (e) { S.index = { days: [] }; }
     try { S.latest = await getJSON('data/latest.json', true); } catch (e) { S.latest = null; }
+    try { S.state = await getJSON('data/state.json', true); } catch (e) { S.state = null; }
     document.getElementById('foot').innerHTML = S.latest
       ? `Data from <a href="https://lastzradar.com" target="_blank" rel="noopener">Last Z Radar</a> · updated ${ago(S.latest.taken_at)} · pulled daily just after reset`
       : `Data from <a href="https://lastzradar.com" target="_blank" rel="noopener">Last Z Radar</a>`;
