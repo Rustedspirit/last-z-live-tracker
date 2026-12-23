@@ -1,0 +1,47 @@
+name: Pull alliance data
+
+on:
+  schedule:
+    # Every day at 02:05 UTC, just after the game's daily reset
+    # (1:05 pm Sydney during daylight saving, 12:05 pm otherwise)
+    - cron: "5 2 * * *"
+  workflow_dispatch:
+    inputs:
+      save_snapshot:
+        description: "Also save today's snapshot (normally only the 02:05 UTC run does this)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pull
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pull from Last Z Radar
+        env:
+          LASTZ_API_KEY: ${{ secrets.LASTZ_API_KEY }}
+          SAVE_SNAPSHOT: ${{ (github.event_name == 'schedule' || inputs.save_snapshot) && '1' || '0' }}
+        run: python scripts/pull.py
+
+      - name: Commit data
+        run: |
+          git config user.name "tracker-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Data $(date -u +%F' '%H:%M) UTC"
+          git pull --rebase
+          git push
