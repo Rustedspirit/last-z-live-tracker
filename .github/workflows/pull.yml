@@ -2,9 +2,12 @@ name: Pull alliance data
 
 on:
   schedule:
-    # Every day at 02:05 UTC, just after the game's daily reset
-    # (1:05 pm Sydney during daylight saving, 12:05 pm otherwise)
-    - cron: "5 2 * * *"
+    # Just after the game's daily reset (02:00 UTC = 1 pm Sydney in daylight saving, 12 pm otherwise).
+    # GitHub often starts scheduled runs late, so there are backups; the first run of the
+    # game day saves the snapshot and the later ones only refresh the "latest" numbers.
+    - cron: "7 2 * * *"
+    - cron: "41 2 * * *"
+    - cron: "23 3 * * *"
   workflow_dispatch:
     inputs:
       save_snapshot:
@@ -33,7 +36,7 @@ jobs:
       - name: Pull from Last Z Radar
         env:
           LASTZ_API_KEY: ${{ secrets.LASTZ_API_KEY }}
-          SAVE_SNAPSHOT: ${{ (github.event_name == 'schedule' || inputs.save_snapshot) && '1' || '0' }}
+          SAVE_SNAPSHOT: ${{ inputs.save_snapshot && '1' || '0' }}
         run: python scripts/pull.py
 
       - name: Commit data
