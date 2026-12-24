@@ -37,6 +37,7 @@ jobs:
         env:
           LASTZ_API_KEY: ${{ secrets.LASTZ_API_KEY }}
           SAVE_SNAPSHOT: ${{ inputs.save_snapshot && '1' || '0' }}
+          ONLY_IF_MISSING: ${{ github.event_name == 'schedule' && '1' || '0' }}
         run: python scripts/pull.py
 
       - name: Commit data

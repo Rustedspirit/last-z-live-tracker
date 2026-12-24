@@ -120,6 +120,9 @@ def main():
 
     now = datetime.now(timezone.utc)
     day = game_day(now)
+    if os.environ.get("ONLY_IF_MISSING") == "1" and (DATA / "snapshots" / f"{day}.json").exists():
+        print(f"Snapshot for {day} already saved by an earlier run; nothing to do")
+        return
     print(f"Pulling [{tag}] in state {state} for game day {day}")
 
     a = get(f"/alliances/{state}/{urllib.parse.quote(tag)}", key)
