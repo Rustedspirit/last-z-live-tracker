@@ -288,14 +288,13 @@ body,.card,.row,.chip,.mlist a,.tile{transition:background-color .35s,border-col
 .install .x{width:32px;height:32px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer;flex:none}
 @media (display-mode:standalone){.top{padding-top:env(safe-area-inset-top)}}
 
-/* ---------- desktop layout ---------- */
-@media (min-width:1000px){
-  body{font-size:15px}
-  .wrap{max-width:1200px;padding:24px}
-  .mlist{column-count:2;column-gap:0}
-  .mlist a{break-inside:avoid;border-right:1px solid var(--line2)}
-  .lead{grid-template-columns:repeat(5,minmax(0,1fr))}
-  .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-  .grid2{gap:14px}
-  .chips{flex-wrap:wrap;overflow:visible}
-}
+/* ---------- fluid layout: adapts to any screen ---------- */
+.wrap{max-width:1200px;padding:clamp(12px,2.5vw,24px)}
+.top-in{max-width:1200px}
+body{font-size:clamp(14px,0.4vw + 12.5px,15px)}
+.mlist{column-width:420px;column-gap:0}
+.mlist a{break-inside:avoid;border-right:1px solid var(--line2)}
+.lead{grid-template-columns:repeat(auto-fill,minmax(min(200px,45%),1fr))}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(min(170px,45%),1fr));gap:clamp(8px,1.2vw,14px)}
+.grid2{gap:clamp(8px,1.2vw,14px)}
+@media (min-width:700px){.chips{flex-wrap:wrap;overflow:visible}}

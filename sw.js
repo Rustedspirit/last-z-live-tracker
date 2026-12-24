@@ -1,6 +1,6 @@
 /* Offline support: the app shell is cached, data files are always fetched fresh
    when online and fall back to the last copy when offline. */
-const VERSION = 'v13';
+const VERSION = 'v14';
 const SHELL = ['./', './index.html', './assets/style.css?v=12', './assets/app.js?v=12', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 
